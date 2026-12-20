@@ -144,7 +144,7 @@ docs/          architecture, privacy, demo script
 | --- | --- |
 | `npm run build` | Builds `dist/extension` and `site/assets/burn.js` |
 | `npm run dev` | Same, rebuilding on change |
-| `npm test` | Runs the test suites (Node 20+) |
+| `npm test` | Runs the test suites (Node 22+) |
 | `npm run serve` | Serves `site/` on <http://localhost:4173> |
 | `node scripts/make-icons.mjs` | Regenerates the flame icons |
 
