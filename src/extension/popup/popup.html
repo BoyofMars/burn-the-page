@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Burn the Page</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="pop">
+      <header>
+        <img src="icons/icon48.png" alt="" width="28" height="28" />
+        <div>
+          <h1>Burn the Page</h1>
+          <p>One screen. Everything still wired.</p>
+        </div>
+      </header>
+
+      <form id="burn-form">
+        <label class="intent">
+          <span>What do you want to do here? <em>optional</em></span>
+          <input id="intent" placeholder="e.g. renew my passport" autocomplete="off" />
+        </label>
+        <button id="burn" type="submit" class="burn-btn">
+          <span class="flame" aria-hidden="true"></span>
+          <span id="burn-label">Burn this page</span>
+        </button>
+      </form>
+
+      <div class="row">
+        <div class="seg" role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" data-mode="ai" id="mode-ai">Claude</button>
+          <button type="button" role="radio" data-mode="instant" id="mode-instant">Instant</button>
+        </div>
+        <span id="mode-note" class="note"></span>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" id="sticky" />
+        <span class="track"><span class="knob"></span></span>
+        <span>Keep burning on <b id="origin">this site</b></span>
+      </label>
+
+      <footer>
+        <span><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd></span>
+        <a href="#" id="open-options">Settings</a>
+      </footer>
+      <p id="error" class="error" hidden></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

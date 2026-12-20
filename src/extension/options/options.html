@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Burn the Page · Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icons/icon128.png" alt="" width="56" height="56" />
+        <div>
+          <h1>Burn the Page</h1>
+          <p>Rebuild any cluttered page as the single screen you need. Every control stays wired to the real page.</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Claude</h2>
+        <p class="muted">
+          With a key, Claude reads the page and writes the new screen in <a href="https://www.openui.com/docs" target="_blank" rel="noopener">OpenUI Lang</a>,
+          which streams straight into the rebuilt view. Without one, Burn the Page uses its instant on-device planner.
+        </p>
+        <label class="field">
+          <span>Anthropic API key</span>
+          <div class="key-row">
+            <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
+            <button id="reveal" type="button" class="ghost">Show</button>
+          </div>
+          <small>Stored only in this browser (<code>chrome.storage.local</code>) and sent only to <code>api.anthropic.com</code>.
+            Create one in the <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>.</small>
+        </label>
+        <div class="grid">
+          <label class="field">
+            <span>Model</span>
+            <select id="model">
+              <option value="claude-opus-5-5">Claude Opus 5.5 — best rebuilds</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 — balanced</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5 — fastest</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Effort</span>
+            <select id="effort">
+              <option value="low">Low — fastest screens</option>
+              <option value="medium">Medium — more careful</option>
+              <option value="high">High — slowest, most thorough</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="test" type="button" class="primary">Test connection</button>
+          <span id="test-result" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Behaviour</h2>
+        <label class="toggle"><input type="checkbox" id="fire" /><span class="track"><span class="knob"></span></span><span>Fire animation when burning <small>(skipped automatically if you prefer reduced motion)</small></span></label>
+        <label class="toggle"><input type="checkbox" id="autoRebuild" /><span class="track"><span class="knob"></span></span><span>Rebuild automatically when the page moves to its next step</span></label>
+        <label class="toggle"><input type="checkbox" id="modeAi" /><span class="track"><span class="knob"></span></span><span>Use Claude when a key is set <small>(off = always instant)</small></span></label>
+      </section>
+
+      <section class="card">
+        <h2>Privacy</h2>
+        <ul class="muted">
+          <li>Burn the Page only runs on a tab when you ask it to (toolbar button, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>, or right-click). Sites you opt into with “Keep burning” are the only exception.</li>
+          <li>In Claude mode, a text summary of the page's controls and key text is sent to Anthropic's API to plan the screen. Password values are never included.</li>
+          <li>In instant mode nothing leaves your device.</li>
+          <li>Everything you type goes into the real page's own fields — Burn the Page stores none of it.</li>
+        </ul>
+      </section>
+      <p id="saved" class="saved" aria-live="polite"></p>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
