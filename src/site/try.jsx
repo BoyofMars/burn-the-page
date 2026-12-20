@@ -6,8 +6,10 @@ import { createBurner } from "../ui/controller.jsx";
 // Like the extension's "Keep burning on this site": once you burn a demo page,
 // the next demo page you open (same tab) burns itself too, until you restore.
 const STICKY = "btp-demo-sticky";
+const embedded = window.top !== window; // the live preview on the landing page
 const sticky = {
   get: () => {
+    if (embedded) return false;
     try {
       return sessionStorage.getItem(STICKY) === "1";
     } catch {
@@ -15,6 +17,7 @@ const sticky = {
     }
   },
   set: (on) => {
+    if (embedded) return;
     try {
       on ? sessionStorage.setItem(STICKY, "1") : sessionStorage.removeItem(STICKY);
     } catch {

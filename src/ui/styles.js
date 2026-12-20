@@ -64,7 +64,7 @@ export const css = String.raw`
 .icon-btn.restore:hover { color: #fff; background: rgba(255, 93, 93, 0.16); }
 
 /* ---------- body ---------- */
-.scroll { flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a2f28 transparent; }
+.scroll { flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #3a2f28 transparent; }
 .column { width: min(680px, 100%); margin: 0 auto; padding: 40px 20px 140px; }
 .screen-head h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; letter-spacing: -0.025em; font-weight: 750; }
 .summary { margin: 0; color: var(--muted); font-size: 15.5px; }
