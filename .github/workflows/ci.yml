@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Install scripts are not needed (esbuild ships its binary as an optional
+      # dependency), and skipping them keeps CI free of postinstall telemetry.
+      - run: npm ci --ignore-scripts
+
+      - run: npm test
+
+      - run: npm run build
+
+      - name: Upload the unpacked extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: burn-the-page-extension
+          path: dist/extension
+          if-no-files-found: error
