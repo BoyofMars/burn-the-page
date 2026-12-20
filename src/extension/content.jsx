@@ -41,6 +41,8 @@ if (!globalThis.__burnThePage) {
 
   const burner = createBurner(host);
   globalThis.__burnThePage = burner;
+  // Lets the demo sites' in-page harness step aside when the real extension is here.
+  document.documentElement.setAttribute("data-btp-extension", "");
 
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     switch (msg?.type) {

@@ -126,7 +126,12 @@ export function createBurner(host) {
       }
     });
     document.documentElement.appendChild(hostEl);
-    reactRoot = createRoot(rootEl);
+    // React gets its own element: it clears its container on first render,
+    // which would otherwise wipe the fire canvas we add to .root.
+    const appEl = document.createElement("div");
+    appEl.className = "app";
+    rootEl.appendChild(appEl);
+    reactRoot = createRoot(appEl);
     reactRoot.render(<App store={store} actions={actions} bridge={bridge} />);
   }
 

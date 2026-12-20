@@ -54,7 +54,15 @@ style.textContent = `
 document.head.appendChild(style);
 document.body.appendChild(button);
 
+const extensionHere = () => document.documentElement.hasAttribute("data-btp-extension");
+// When the real extension has been used on this page, it owns burning.
+new MutationObserver(() => extensionHere() && (button.hidden = true)).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["data-btp-extension"],
+});
+
 const go = (opts = {}) => {
+  if (extensionHere()) return;
   button.hidden = true;
   sticky.set(true);
   burner.burn(opts);

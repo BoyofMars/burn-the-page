@@ -25,7 +25,7 @@ function controlLine(c) {
     if (c.prominence >= 3) bits.push("prominent");
     if (c.submit) bits.push("submit");
   }
-  if (c.prechecked) bits.push("!PRECHECKED-PAID-ADDON");
+  if (c.prechecked) bits.push(c.upsell ? "!PRECHECKED-PAID-ADDON" : "!PRECHECKED-OPT-IN");
   else if (c.upsell) bits.push("!upsell");
   if (c.confirmshaming) bits.push("!confirmshaming");
   if (c.region !== "main") bits.push(`@${c.region}`);
