@@ -3,9 +3,32 @@
 // It runs in instant mode (no API key in the browser, no AI calls).
 import { createBurner } from "../ui/controller.jsx";
 
+// Like the extension's "Keep burning on this site": once you burn a demo page,
+// the next demo page you open (same tab) burns itself too, until you restore.
+const STICKY = "btp-demo-sticky";
+const sticky = {
+  get: () => {
+    try {
+      return sessionStorage.getItem(STICKY) === "1";
+    } catch {
+      return false;
+    }
+  },
+  set: (on) => {
+    try {
+      on ? sessionStorage.setItem(STICKY, "1") : sessionStorage.removeItem(STICKY);
+    } catch {
+      /* storage blocked: sticky mode just stays off */
+    }
+  },
+};
+
 const burner = createBurner({
   settings: async () => ({ mode: "instant", fire: true, autoRebuild: true }),
-  onRestore: () => (button.hidden = false),
+  onRestore: () => {
+    button.hidden = false;
+    sticky.set(false);
+  },
 });
 
 const button = document.createElement("button");
@@ -28,16 +51,19 @@ style.textContent = `
 document.head.appendChild(style);
 document.body.appendChild(button);
 
-const go = () => {
+const go = (opts = {}) => {
   button.hidden = true;
-  burner.burn({});
+  sticky.set(true);
+  burner.burn(opts);
 };
-button.addEventListener("click", go);
+button.addEventListener("click", () => go());
 addEventListener("keydown", (e) => {
   if (e.altKey && e.shiftKey && e.code === "KeyB") {
     e.preventDefault();
     burner.isActive() ? burner.restore() : go();
   }
 });
-if (new URLSearchParams(location.search).has("burn")) setTimeout(go, 400);
+if (new URLSearchParams(location.search).has("burn")) setTimeout(() => go(), 400);
+// Arriving from a burned page: burn straight away, without replaying the fire.
+else if (sticky.get()) setTimeout(() => go({ fire: false }), 150);
 window.burnThePage = burner;

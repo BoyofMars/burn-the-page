@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renew a residential parking permit — Westmarch DPRP</title>
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="stylesheet" href="gov.css">
+</head>
+<body>
+<div class="crumbs"><a href="index.html">Home</a> › <a href="#">Vehicles &amp; Parking</a> › <a href="#">Parking permits</a> › Renew a residential parking permit</div>
+<div class="wrap">
+<main id="main">
+  <h1>Renew a residential parking permit</h1>
+  <p style="color:#555;font-size:11.5px">Form DPRP-PK-7 (rev. 11/2026) · Last updated 3 December 2026 · Estimated time: 5–10 minutes</p>
+  <div class="toc">On this page: <a href="#before">Before you start</a><a href="#fees">Fees</a><a href="#eligibility">Eligibility</a><a href="#form">Application form</a><a href="#after">What happens next</a></div>
+
+  <h2 id="before">Before you start</h2>
+  <p>You can renew your residential parking permit up to 60 days before it expires. If your permit has already expired by more than 30 days you must <a href="#">apply for a new permit</a> instead. Renewals for permit zones A–H are processed by the Department of Public Records &amp; Permits on behalf of Westmarch City Council under the Westmarch Parking Regulations 2019 (as amended), Part 4, Schedule 2.</p>
+  <div class="box"><b>What you'll need</b>
+    <ul>
+      <li>your current permit number (it starts with WM- and is printed on the top right of your permit)</li>
+      <li>the registration number of the vehicle</li>
+      <li>a debit or credit card (we do not accept American Express)</li>
+      <li>proof of address if you have moved since your last application</li>
+    </ul>
+  </div>
+
+  <h2 id="fees">Fees</h2>
+  <table class="fees">
+    <tr><th>Permit length</th><th>Standard</th><th>Concession*</th></tr>
+    <tr><td>6 months</td><td>$25.00</td><td>$12.50</td></tr>
+    <tr><td>12 months</td><td>$45.00</td><td>$22.50</td></tr>
+  </table>
+  <p style="font-size:11px">*Concessions apply to holders of a Westmarch Seniors Card or a disability parking badge. Fees are non-refundable once a permit has been issued. A card processing surcharge may apply.</p>
+
+  <h2 id="eligibility">Eligibility</h2>
+  <p>To be eligible you must live at an address within a residential permit zone, the vehicle must be registered to you at that address (or you must hold a letter from your employer for a company vehicle), and you must not have more than two outstanding parking penalty notices. Permits are not transferable between zones. Motorcycles require a separate permit. Commercial vehicles over 3.5 tonnes are not eligible.</p>
+
+  <h2 id="form">Application form</h2>
+  <p style="font-size:11.5px">All fields marked with an asterisk (*) are required.</p>
+  <div class="errsum" id="errsum" role="alert" tabindex="-1"><h2>There is a problem</h2><ul id="errlist"></ul></div>
+
+  <form id="renew" novalidate>
+    <fieldset>
+      <legend>Your current permit</legend>
+      <div class="grid">
+        <label>Permit number *<span class="hint"> — e.g. WM-482913</span><input name="permit" required placeholder="WM-000000" aria-describedby="permit-err"><span class="err" id="permit-err" hidden></span></label>
+        <label>Permit zone<select name="zone"><option value="">Select</option><option>Zone A — Old Town</option><option>Zone B — Harbourside</option><option>Zone C — University</option><option>Zone D — Northbridge</option><option>Not sure</option></select></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>About you</legend>
+      <div class="grid">
+        <label>Title<select name="title"><option value="">Select</option><option>Mr</option><option>Mrs</option><option>Ms</option><option>Mx</option><option>Dr</option></select></label>
+        <label>First name *<input name="first" required autocomplete="given-name" aria-describedby="first-err"><span class="err" id="first-err" hidden></span></label>
+        <label>Middle name(s)<input name="middle" autocomplete="additional-name"></label>
+        <label>Last name *<input name="last" required autocomplete="family-name" aria-describedby="last-err"><span class="err" id="last-err" hidden></span></label>
+        <label>Date of birth<input name="dob" type="date"></label>
+        <label>Email address *<span class="hint"> — we'll send your receipt here</span><input name="email" type="email" required autocomplete="email" aria-describedby="email-err"><span class="err" id="email-err" hidden></span></label>
+        <label>Daytime phone<input name="phone" type="tel" autocomplete="tel"></label>
+        <label>Mobile phone<input name="mobile" type="tel"></label>
+        <label>Address line 1<input name="addr1" autocomplete="address-line1"></label>
+        <label>Address line 2<input name="addr2" autocomplete="address-line2"></label>
+        <label>Town or city<input name="city" autocomplete="address-level2" value="Westmarch City"></label>
+        <label>Postcode *<input name="postcode" required autocomplete="postal-code" aria-describedby="postcode-err"><span class="err" id="postcode-err" hidden></span></label>
+      </div>
+      <div class="checks"><label><input type="checkbox" name="moved"> I have moved address since my last application</label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your vehicle</legend>
+      <div class="grid">
+        <label>Vehicle registration number *<input name="reg" required placeholder="AB12 CDE" aria-describedby="reg-err"><span class="err" id="reg-err" hidden></span></label>
+        <label>Make<input name="make" placeholder="e.g. Toyota"></label>
+        <label>Model<input name="model"></label>
+        <label>Colour<input name="colour"></label>
+      </div>
+      <div class="checks"><label><input type="checkbox" name="second"> Add a second vehicle to this permit</label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Permit length *</legend>
+      <div class="radios" id="term">
+        <label><input type="radio" name="term" value="6" required> 6 months — $25.00</label>
+        <label><input type="radio" name="term" value="12" required> 12 months — $45.00</label>
+      </div>
+      <span class="err" id="term-err" hidden></span>
+    </fieldset>
+
+    <fieldset>
+      <legend>Equality monitoring (optional)</legend>
+      <p style="font-size:11px;margin-top:0">This information helps us understand who uses our services. It will not affect your application.</p>
+      <div class="grid">
+        <label>Age group<select name="age"><option value="">Prefer not to say</option><option>16–24</option><option>25–34</option><option>35–49</option><option>50–64</option><option>65+</option></select></label>
+        <label>Gender<select name="gender"><option value="">Prefer not to say</option><option>Woman</option><option>Man</option><option>Non-binary</option><option>Another identity</option></select></label>
+        <label>Ethnic group<select name="ethnicity"><option value="">Prefer not to say</option><option>Asian</option><option>Black</option><option>Mixed</option><option>White</option><option>Another group</option></select></label>
+        <label>How did you hear about this service?<select name="heard"><option value="">Select</option><option>Search engine</option><option>Letter from DPRP</option><option>Friend or family</option><option>Social media</option></select></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Before you submit</legend>
+      <div class="checks">
+        <label><input type="checkbox" name="donate" data-price="2" checked> Add a $2.00 donation to the Westmarch Parks Fund (+$2.00)</label>
+        <label><input type="checkbox" name="news" checked> Send me the DPRP e-newsletter and updates about other services</label>
+        <label><input type="checkbox" name="declare" required aria-describedby="declare-err"> I declare that the information I have given is correct and complete, and I understand that giving false information is an offence under the Westmarch Parking Regulations 2019. *</label>
+        <span class="err" id="declare-err" hidden></span>
+      </div>
+    </fieldset>
+
+    <div class="due"><span>Amount due today</span><b id="due">$2.00</b></div>
+    <div class="actions">
+      <button type="button" id="save">Save and continue later</button>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" class="go">Submit application and pay</button>
+    </div>
+  </form>
+
+  <h2 id="after">What happens next</h2>
+  <p>We'll email your receipt straight away. Your renewed permit is digital: wardens check your vehicle registration, so you do not need to display anything. If you asked for a paper copy, allow 7–10 working days for delivery.</p>
+  <div class="helpful">Was this page helpful? <button type="button">Yes</button><button type="button">No</button></div>
+</main>
+<aside class="side">
+  <div><h3>Related services</h3><a href="#">Apply for a new permit</a><br><a href="#">Visitor parking passes</a><br><a href="#">Pay a parking fine</a><br><a href="#">Report a parking problem</a></div>
+  <div><h3>Need help?</h3>Call 0800 555 0199<br>Average wait: 47 minutes</div>
+  <div><h3>Download this form</h3><a href="#">DPRP-PK-7 (PDF, 1.1 MB)</a><br><a href="#">Guidance notes (PDF, 3.8 MB)</a></div>
+</aside>
+</div>
+<script src="gov.js"></script>
+<script>
+  const form = document.getElementById("renew");
+  const money = (n) => "$" + n.toFixed(2);
+  function updateDue() {
+    const len = form.querySelector('input[name="term"]:checked')?.value;
+    const fee = len === "12" ? 45 : len === "6" ? 25 : 0;
+    const donation = form.donate.checked ? 2 : 0;
+    document.getElementById("due").textContent = money(fee + donation);
+  }
+  form.addEventListener("change", updateDue);
+  updateDue();
+
+  const rules = [
+    ["permit", (v) => /^WM-?\d{6}$/i.test(v.trim()), "Enter your permit number, like WM-482913"],
+    ["first", (v) => v.trim(), "Enter your first name"],
+    ["last", (v) => v.trim(), "Enter your last name"],
+    ["email", (v) => /^\S+@\S+\.\S+$/.test(v), "Enter an email address in the right format, like name@example.com"],
+    ["postcode", (v) => v.trim().length >= 3, "Enter your postcode"],
+    ["reg", (v) => v.trim().length >= 2, "Enter the vehicle registration number"],
+  ];
+  function setErr(name, msg) {
+    const el = form.elements[name];
+    const err = document.getElementById(name + "-err");
+    const list = el instanceof RadioNodeList ? [...el] : [el];
+    list.forEach((e) => (msg ? e.setAttribute("aria-invalid", "true") : e.removeAttribute("aria-invalid")));
+    if (err) { err.textContent = msg || ""; err.hidden = !msg; }
+  }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const problems = [];
+    for (const [name, ok, msg] of rules) {
+      const good = ok(form.elements[name].value || "");
+      setErr(name, good ? "" : msg);
+      if (!good) problems.push(msg);
+    }
+    const len = form.querySelector('input[name="term"]:checked');
+    setErr("term", len ? "" : "Choose how long you want the permit for");
+    if (!len) problems.push("Choose how long you want the permit for");
+    setErr("declare", form.declare.checked ? "" : "Confirm the declaration to continue");
+    if (!form.declare.checked) problems.push("Confirm the declaration to continue");
+
+    const sum = document.getElementById("errsum");
+    document.getElementById("errlist").innerHTML = problems.map((p) => `<li>${p}</li>`).join("");
+    sum.classList.toggle("on", problems.length > 0);
+    if (problems.length) { sum.focus(); return; }
+
+    const ref = "WM-PK-" + String(48213 + Math.floor(Math.random() * 900));
+    const due = document.getElementById("due").textContent;
+    const months = len.value;
+    document.getElementById("main").innerHTML = `
+      <div class="done">
+        <h1>Application received</h1>
+        <p>Your reference number is</p>
+        <p class="ref">${ref}</p>
+        <p>We've charged <b>${due}</b> and emailed a receipt to <b>${form.email.value.replace(/[<>&"]/g, "")}</b>.</p>
+        <p>Your ${months}-month permit starts on <b>1 January 2027</b>. Wardens check your registration, so there's nothing to display.</p>
+      </div>
+      <h2>What happens next</h2>
+      <p>You can manage this permit in <a href="#">MyWestmarch</a>. Keep your reference number in case you need to contact us.</p>
+      <p><a href="index.html">Back to DPRP home</a></p>`;
+    document.title = "Application received — Westmarch DPRP";
+    scrollTo(0, 0);
+  });
+  document.getElementById("cancel").addEventListener("click", () => (location.href = "index.html"));
+  document.getElementById("save").addEventListener("click", () => alert("To save your progress, sign in to MyWestmarch first."));
+</script>
+<script src="../../assets/burn.js"></script>
+</body>
+</html>
