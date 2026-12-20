@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burn the Page — any cluttered website, rebuilt as the one screen you need</title>
+<meta name="description" content="A browser extension that rebuilds any cluttered website as the single screen you need, with every button wired back to the real page. Built with OpenUI and Claude.">
+<meta property="og:title" content="Burn the Page">
+<meta property="og:description" content="Any cluttered website, rebuilt as the one screen you need. Every button still works.">
+<meta property="og:image" content="assets/icon.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">Burn the Page</a>
+    <nav><a href="#how">How it works</a><a href="#demos">Demos</a><a href="#features">Features</a><a href="#install">Install</a></nav>
+    <a class="gh" href="__REPO_URL__">★ GitHub</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <span class="eyebrow">🔥 Built for Burn the Chat · powered by OpenUI + Claude</span>
+    <h1>Burn the <em>page.</em></h1>
+    <p class="lede">Airline checkouts. Government portals. Any cluttered website, rebuilt in a second as <b>the one screen you actually need</b> — and every field and button on it is still wired to the real page.</p>
+    <div class="ctas">
+      <a class="btn primary" href="demo/skycramp/">Burn a cluttered checkout →</a>
+      <a class="btn" href="demo/permits/">Burn a government portal</a>
+      <a class="btn" href="#install">Install the extension</a>
+    </div>
+    <p class="fine">The demos run right here in your browser, in Instant mode: no install, no API key, nothing sent anywhere.</p>
+
+    <div class="preview">
+      <div class="frame">
+        <div class="chrome">
+          <i></i><i></i><i></i>
+          <span class="url" id="url">skycramp.example/checkout</span>
+          <span class="tabs">
+            <button type="button" class="on" data-src="demo/skycramp/?burn" data-url="skycramp.example/checkout">Checkout</button>
+            <button type="button" data-src="demo/permits/?burn" data-url="westmarch.example.gov">Gov portal</button>
+            <button type="button" id="replay">↻ Burn again</button>
+          </span>
+        </div>
+        <iframe id="live" src="demo/skycramp/?burn" title="Live demo: a cluttered checkout, burned" loading="lazy"></iframe>
+      </div>
+    </div>
+    <p class="caption">Live, not a video. Untick the insurance and watch the real total change. Press Esc to peek at the original.</p>
+  </section>
+
+  <section class="block wrap" id="how">
+    <div class="kicker">How it works</div>
+    <h2>Scan. Rebuild with OpenUI. Wire it back.</h2>
+    <p class="sub">The page is never replaced. Burn the Page lays a calm screen over it, and that screen drives the real one.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Scan</h3><p>Every visible control, price, error and countdown on the page is read, including shadow DOM. Each gets a short ref like <code>e12</code>. Passwords are masked and payment iframes are never read.</p></div>
+      <div class="step"><div class="n">2</div><h3>Claude writes OpenUI Lang</h3><p>A compact page dump goes to Claude, which answers in <b>OpenUI Lang</b> using the Burn Kit components. The screen streams in and renders as Claude types it.</p></div>
+      <div class="step"><div class="n">3</div><h3>Wired to the real page</h3><p>Typing, ticking and clicking on the new screen happen on the real elements, with the events React, Vue or Angular expect. When the page changes, the screen updates; when it moves to the next step, it rebuilds.</p></div>
+    </div>
+
+    <div class="split">
+      <div>
+        <div class="kicker">The Burn Kit</div>
+        <h2>A UI language, not a chat reply.</h2>
+        <p class="sub">The model doesn't describe the page. It composes a real interface from 13 components defined with OpenUI's <span class="inline">defineComponent</span>, and the same renderer runs it, streaming.</p>
+        <ul class="list">
+          <li><span><b>Field(ref)</b> becomes the right control for whatever the ref points at: text, select, radio, switch or file.</span></li>
+          <li><span><b>Trap</b> calls out pre-ticked add-ons, fake countdowns, guilt-trip buttons and hidden fees, with an inline switch to undo them.</span></li>
+          <li><span><b>Fact</b> binds to live page text, so the total updates when you remove an add-on.</span></li>
+          <li><span><b>@Press(ref)</b> is a custom OpenUI action that clicks the real button.</span></li>
+        </ul>
+      </div>
+<pre class="code"><span class="c"># What Claude streams back for a checkout</span>
+<span class="r">root</span> = <span class="k">Screen</span>(<span class="s">"Finish your booking"</span>, <span class="s">"4 details, then pay."</span>, [progress, facts, who, trap1, cta])
+progress = <span class="k">Progress</span>(2, 4, <span class="s">"Passenger details"</span>)
+facts = <span class="k">Facts</span>([total])
+total = <span class="k">Fact</span>(<span class="s">"Total"</span>, <span class="s">"t14"</span>, true)
+who = <span class="k">Section</span>(<span class="s">"Who is flying"</span>, [first, last, dob, email])
+first = <span class="k">Field</span>(<span class="s">"e19"</span>, <span class="s">"First name"</span>, <span class="s">"As on your passport"</span>)
+last = <span class="k">Field</span>(<span class="s">"e21"</span>, <span class="s">"Last name"</span>)
+dob = <span class="k">Field</span>(<span class="s">"e22"</span>, <span class="s">"Date of birth"</span>)
+email = <span class="k">Field</span>(<span class="s">"e27"</span>, <span class="s">"Email"</span>, <span class="s">"Your e-ticket goes here"</span>)
+trap1 = <span class="k">Trap</span>(<span class="s">"prechecked"</span>, <span class="s">"Insurance (+$39) was ticked for you."</span>, <span class="s">"e33"</span>)
+cta = <span class="k">Button</span>(<span class="s">"Continue to payment"</span>, <span class="k">@Press</span>(<span class="s">"e42"</span>), <span class="s">"primary"</span>)</pre>
+    </div>
+  </section>
+
+  <section class="block wrap" id="demos">
+    <div class="kicker">Try it</div>
+    <h2>Two of the worst pages on the internet. Fictional, thankfully.</h2>
+    <div class="demos">
+      <a class="demo" href="demo/skycramp/">
+        <div class="tag">Airline checkout</div>
+        <h3>SkyCramp Air</h3>
+        <p>84 things on one page: a ticking “price held” timer, pre-ticked insurance, a guilt-trip opt-out, a hidden convenience fee and a cookie wall. Burned down to the handful that matter, across three checkout steps.</p>
+        <span class="go">Burn it →</span>
+      </a>
+      <a class="demo" href="demo/permits/">
+        <div class="tag">Government portal</div>
+        <h3>Westmarch DPRP</h3>
+        <p>A survey pop-up, 24 service tiles and a 26-field renewal form. Type “renew my parking permit” and get one link, then 8 fields, a pre-ticked donation flagged, and your reference number at the end.</p>
+        <span class="go">Burn it →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="block wrap" id="features">
+    <div class="kicker">Details</div>
+    <h2>Calm, but nothing is hidden from you.</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">🧯</div><h3>Nothing is gone</h3><p>“All controls” lists every control on the page, searchable, still wired. Burned means out of the way, not deleted.</p></div>
+      <div class="card"><div class="ico">👁️</div><h3>Peek</h3><p>Press Esc to see the original page underneath, and Esc again to come back. “Fill on page” spotlights the real element.</p></div>
+      <div class="card"><div class="ico">🪤</div><h3>Dark patterns, named</h3><p>Pre-ticked add-ons and opt-ins, fake scarcity, countdowns, confirmshaming and baked-in fees are flagged in plain words.</p></div>
+      <div class="card"><div class="ico">↪️</div><h3>Follows the flow</h3><p>When the page moves to its next step, the screen rebuilds itself. “Keep burning on this site” re-burns after every page load.</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>Secure frames respected</h3><p>Card fields inside payment iframes are never read or copied. You get a “Fill on page” button that takes you straight to them.</p></div>
+      <div class="card"><div class="ico">⚡</div><h3>Instant or Claude</h3><p>Instant mode rebuilds locally in milliseconds with no AI. Claude mode understands any page and your goal, in your own words.</p></div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="install">
+    <div class="kicker">Install</div>
+    <h2>Load it in Chrome in a minute.</h2>
+    <div class="install">
+      <div class="card">
+        <h3>1. Build the extension</h3>
+        <ol>
+          <li>Clone the repo, then run <code>npm install</code> and <code>npm run build</code>.</li>
+          <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
+          <li>Click “Load unpacked” and choose <code>dist/extension</code>.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>2. Burn any page</h3>
+        <ol>
+          <li>Press <code>Alt+Shift+B</code>, or click the flame in the toolbar.</li>
+          <li>Optional: in Settings, paste your Anthropic API key for Claude mode. It stays in your browser and is only sent to api.anthropic.com.</li>
+          <li>Type a goal (“renew my permit”) for a screen built around it.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>🔥 Burn the Page · MIT licensed · Built for <a href="https://burnthechat.com">Burn the Chat</a>, the OpenUI buildathon</span>
+    <span>Demo sites are fictional. No real airline or agency was harmed.</span>
+  </div>
+</footer>
+
+<script>
+  const live = document.getElementById("live");
+  const url = document.getElementById("url");
+  const tabs = document.querySelectorAll(".tabs button[data-src]");
+  tabs.forEach((b) =>
+    b.addEventListener("click", () => {
+      tabs.forEach((t) => t.classList.toggle("on", t === b));
+      url.textContent = b.dataset.url;
+      live.src = b.dataset.src;
+    }),
+  );
+  document.getElementById("replay").addEventListener("click", () => {
+    live.src = document.querySelector(".tabs button.on").dataset.src + "&t=" + Date.now();
+  });
+</script>
+</body>
+</html>
