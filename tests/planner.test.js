@@ -1,0 +1,143 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createParser } from "@openuidev/react-lang";
+import { buildKit } from "../src/ui/kit-schema.js";
+import { buildSystemPrompt, EXAMPLES } from "../src/ui/prompt.js";
+import { planScreen } from "../src/engine/heuristics.js";
+import { serializePage } from "../src/engine/serialize.js";
+import { checkoutModel, portalModel } from "./fixtures.js";
+
+const library = buildKit(new Proxy({}, { get: () => () => null }));
+const parser = createParser(library.toJSONSchema(), library.root);
+
+/** Flatten a parsed OpenUI tree into a list of element nodes. */
+function nodes(root) {
+  const out = [];
+  const walk = (n) => {
+    if (!n || typeof n !== "object") return;
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (n.type === "element") out.push(n);
+    for (const v of Object.values(n.props ?? {})) walk(v);
+  };
+  walk(root);
+  return out;
+}
+
+test("checkout: program parses cleanly with the Burn Kit library", () => {
+  const { program } = planScreen(checkoutModel);
+  const result = parser.parse(program);
+  assert.deepEqual(result.meta.errors, [], program);
+  assert.deepEqual(result.meta.unresolved, []);
+  assert.deepEqual(result.meta.orphaned, []);
+  assert.equal(result.root.typeName, "Screen");
+});
+
+test("checkout: keeps required fields, burns nav, newsletter and cookie banner", () => {
+  const { program } = planScreen(checkoutModel);
+  const fields = nodes(parser.parse(program).root).filter((n) => n.typeName === "Field").map((n) => n.props.ref);
+  for (const ref of ["e3", "e4", "e5", "e7"]) assert.ok(fields.includes(ref), `missing ${ref}`);
+  for (const ref of ["e1", "e2", "e10", "e14"]) assert.ok(!program.includes(`"${ref}"`), `${ref} should be burned`);
+});
+
+test("checkout: optional field is tucked into an optional section", () => {
+  const { program } = planScreen(checkoutModel);
+  const sections = nodes(parser.parse(program).root).filter((n) => n.typeName === "Section");
+  const optional = sections.find((s) => s.props.optional);
+  assert.ok(optional, "expected an optional section");
+  assert.ok(nodes(optional).some((n) => n.typeName === "Field" && n.props.ref === "e6"));
+});
+
+test("checkout: primary action is wired to the real Continue button", () => {
+  const { program } = planScreen(checkoutModel);
+  assert.match(program, /Button\("Continue to payment", @Press\("e13"\), "primary"\)/);
+  assert.match(program, /Button\("Back", @Press\("e12"\), "quiet"\)/);
+});
+
+test("checkout: flags the pre-ticked insurance, the timer and the guilt-trip button", () => {
+  const { program, stats } = planScreen(checkoutModel);
+  const traps = nodes(parser.parse(program).root).filter((n) => n.typeName === "Trap");
+  assert.ok(traps.some((t) => t.props.kind === "prechecked" && t.props.ref === "e8"));
+  assert.ok(traps.some((t) => t.props.kind === "urgency"));
+  assert.ok(traps.some((t) => t.props.kind === "confirmshaming"));
+  assert.equal(stats.traps, 3);
+});
+
+test("checkout: shows the live total as the emphasised fact and the step progress", () => {
+  const { program } = planScreen(checkoutModel);
+  assert.match(program, /Fact\("Total", "t3", true\)/);
+  assert.match(program, /Progress\(2, 4/);
+  assert.ok(!program.includes('"t5"'), "sidebar hotel price should be burned");
+});
+
+test("portal: ranks links for the stated intent", () => {
+  const { program } = planScreen(portalModel, { intent: "renew my driving permit" });
+  const links = nodes(parser.parse(program).root).filter((n) => n.typeName === "Link");
+  assert.equal(links[0]?.props.ref, "e4");
+  assert.ok(!links.some((l) => l.props.ref === "e9"), "footer privacy link should be burned");
+  assert.ok(!links.some((l) => l.props.ref === "e8"), "'Read more' is noise");
+});
+
+test("portal: without intent, still produces a valid link screen with suggestions", () => {
+  const { program } = planScreen(portalModel);
+  const result = parser.parse(program);
+  assert.deepEqual(result.meta.errors, []);
+  const types = nodes(result.root).map((n) => n.typeName);
+  assert.ok(types.includes("Links"));
+  assert.ok(types.includes("Suggest"));
+});
+
+test("strings with quotes and newlines survive into OpenUI Lang", () => {
+  const model = structuredClone(checkoutModel);
+  model.headings[0].text = 'Say "hello"\nworld';
+  const { program } = planScreen(model);
+  const result = parser.parse(program);
+  assert.deepEqual(result.meta.errors, []);
+  assert.equal(result.root.props.title, 'Say "hello" world');
+});
+
+test("serializer: one line per control with refs, flags and regions", () => {
+  const text = serializePage(checkoutModel, { intent: "book the flight" });
+  assert.match(text, /USER INTENT: book the flight/);
+  assert.match(text, /e8 checkbox "Add Travel Insurance \(\+\$39\.00\)" checked !PRECHECKED-PAID-ADDON/);
+  assert.match(text, /e14 button "Accept all cookies" @cookie-banner/);
+  assert.match(text, /t3 price "Total \$451\.20"/);
+});
+
+test("system prompt is generated by OpenUI from the kit and includes our rules", () => {
+  const prompt = buildSystemPrompt(library);
+  assert.match(prompt, /Field\(ref: string, label: string, hint\?: string\)/);
+  assert.match(prompt, /@Press\(ref: string\)/);
+  assert.match(prompt, /Never invent, guess or reformat a ref/);
+  // The few-shot examples must themselves be valid, fully connected programs.
+  for (const example of EXAMPLES) {
+    assert.ok(prompt.includes(example));
+    const r = parser.parse(example);
+    assert.deepEqual(r.meta.errors, [], example);
+    assert.deepEqual(r.meta.orphaned, [], example);
+    assert.deepEqual(r.meta.unresolved, [], example);
+  }
+});
+
+test("checkout: total from a sidebar price summary wins over upsell prices", () => {
+  const model = {
+    ...checkoutModel,
+    texts: [
+      { id: "t1", kind: "price", region: "main", text: "Add Travel Insurance — protect your trip (+$39.00) $39.00" },
+      { id: "t2", kind: "price", region: "aside", text: "Base fare (1 adult) $380.00" },
+      { id: "t3", kind: "price", region: "aside", text: "Total $461.70" },
+      { id: "t4", kind: "price", region: "aside", text: 'Includes a $6.00 "convenience fee" for paying online.' },
+      { id: "t5", kind: "price", region: "other", text: "Hotels from $59/night!" },
+    ],
+  };
+  const { program } = planScreen(model);
+  const parsed = parser.parse(program);
+  assert.deepEqual(parsed.meta.errors, [], program);
+  const all = nodes(parsed.root);
+  const facts = all.filter((n) => n.typeName === "Fact");
+  assert.equal(facts[0].props.source, "t3");
+  assert.equal(facts[0].props.emphasis, true);
+  assert.ok(!facts.some((f) => f.props.source === "t1"), "upsell price must not be a fact");
+  assert.ok(!program.includes('"t5"'), "promo prices outside <main> are burned");
+  const fee = all.find((n) => n.typeName === "Trap" && n.props.kind === "hidden-fee");
+  assert.ok(fee, "hidden convenience fee is flagged");
+});
