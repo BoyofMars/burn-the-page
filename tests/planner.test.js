@@ -141,3 +141,29 @@ test("checkout: total from a sidebar price summary wins over upsell prices", () 
   const fee = all.find((n) => n.typeName === "Trap" && n.props.kind === "hidden-fee");
   assert.ok(fee, "hidden convenience fee is flagged");
 });
+
+test("confirmation page: surfaces the reference, hides search and suggestions", () => {
+  const model = {
+    ...portalModel,
+    headings: [{ level: 1, text: "Application received", region: "main" }],
+    content: "Application received. Your reference number is WM-PK-48213. We've charged $45.00.",
+    texts: [{ id: "t1", kind: "price", region: "main", text: "We've charged $45.00 and emailed a receipt to you." }],
+  };
+  const { program } = planScreen(model);
+  const parsed = parser.parse(program);
+  assert.deepEqual(parsed.meta.errors, [], program);
+  const all = nodes(parsed.root);
+  const done = all.find((n) => n.typeName === "Note" && n.props.tone === "success");
+  assert.match(done.props.text, /WM-PK-48213/);
+  assert.equal(all.find((n) => n.typeName === "Fact").props.label, "Paid");
+  assert.ok(!all.some((n) => n.typeName === "Suggest"));
+  assert.ok(!program.includes('"e1"'), "no site search on a finished page");
+});
+
+test("labels: helper text after the asterisk becomes a hint", () => {
+  const model = structuredClone(checkoutModel);
+  const email = model.controls.find((c) => c.type === "email");
+  email.label = "Email address * — we'll send your receipt here";
+  const { program } = planScreen(model);
+  assert.ok(program.includes(`Field("${email.id}", "Email address", "We'll send your receipt here")`), program);
+});

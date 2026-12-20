@@ -318,7 +318,7 @@ function Button({ props }) {
 }
 
 const TRAP_META = {
-  prechecked: { icon: I.Tag, title: "Pre-ticked add-on" },
+  prechecked: { icon: I.Tag, title: "Ticked for you" },
   urgency: { icon: I.Clock, title: "Pressure tactic" },
   "hidden-fee": { icon: I.Alert, title: "Hidden fee" },
   confirmshaming: { icon: I.Frown, title: "Guilt-trip wording" },

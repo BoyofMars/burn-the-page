@@ -19,6 +19,7 @@ function controlLine(c) {
   if (c.disabled) bits.push("disabled");
   if (c.invalid) bits.push("invalid");
   if (c.href) bits.push(`href=${c.href}`);
+  if (c.description) bits.push(`desc=${JSON.stringify(clip(c.description, 80))}`);
   if (c.origin) bits.push(`origin=${c.origin}`);
   if (c.kind === "button" || c.kind === "link") {
     if (c.prominence >= 3) bits.push("prominent");

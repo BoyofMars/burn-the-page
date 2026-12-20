@@ -100,6 +100,12 @@ function byIds(ids, rootNode) {
     .join(" ");
 }
 
+function cardLines(el) {
+  const raw = el.innerText;
+  if (!raw || raw.length > 400) return [];
+  return raw.split(/\n+/).map(clean).filter(Boolean);
+}
+
 function labelFor(el, kind) {
   const rootNode = el.getRootNode?.() ?? document;
   const labelledby = el.getAttribute("aria-labelledby");
@@ -111,6 +117,9 @@ function labelFor(el, kind) {
   if (aria) return aria;
 
   if (kind === "button" || kind === "link") {
+    // Card links ("Renew a permit" + a line of description) are labelled by their first line.
+    const lines = cardLines(el);
+    if (lines.length >= 2 && lines[0].length >= 4) return lines[0];
     const t = textOf(el) || clean(el.value) || clean(el.title) || clean(el.querySelector?.("img[alt]")?.alt);
     if (t) return t;
   }
@@ -167,6 +176,8 @@ const REGION_SELECTOR =
   'header,nav,footer,aside,dialog,[role="banner"],[role="navigation"],[role="contentinfo"],[role="complementary"],[role="dialog"],[role="alertdialog"],[aria-modal="true"]';
 
 const COOKIE_RE = /cookie|consent|gdpr|onetrust/i;
+const OPT_IN_RE = /\b(newsletter|e-?newsletter|marketing|offers|promotions?|partners?|updates about|create (an|a|my) .{0,20}account|sign me up|join our|share my (data|details))\b/i;
+const POPUP_RE = /\b(survey|feedback|rate (us|our|this)|how (would|did) you rate|newsletter|subscribe|sign up for (our|email)|don'?t miss out|spin the wheel)\b/i;
 
 function regionOf(el) {
   // Cookie banners are usually plain divs: spot them by id/class/label on a close ancestor.
@@ -185,7 +196,8 @@ function regionOf(el) {
   return region;
 }
 
-const landmarkCache = new WeakMap();
+// Per-scan cache: landmark text is read once per scan, not once per control.
+let landmarkCache = new WeakMap();
 
 function landmarkKind(r) {
   const tag = r.localName;
@@ -193,7 +205,11 @@ function landmarkKind(r) {
   const isNavLike = tag === "footer" || tag === "nav" || role === "contentinfo" || role === "navigation";
   const text = isNavLike ? "" : textOf(r);
   if (text && text.length < 600 && /\bcookies?\b/i.test(text)) return "cookie-banner";
-  if (tag === "dialog" || role === "dialog" || role === "alertdialog" || r.getAttribute("aria-modal") === "true") return "dialog";
+  if (tag === "dialog" || role === "dialog" || role === "alertdialog" || r.getAttribute("aria-modal") === "true") {
+    // Survey and newsletter pop-ups are interruptions, not the task.
+    if (POPUP_RE.test(text.slice(0, 400))) return "popup";
+    return "dialog";
+  }
   if (tag === "header" || role === "banner") return "header";
   if (tag === "nav" || role === "navigation") return "nav";
   if (tag === "footer" || role === "contentinfo") return "footer";
@@ -240,6 +256,7 @@ function optionsOf(select) {
  * so element ids stay stable as the page changes.
  */
 export function scanPage(registry, doc = document) {
+  landmarkCache = new WeakMap();
   const all = deepElements(doc);
   const live = new Set();
   const controls = [];
@@ -332,9 +349,12 @@ export function scanPage(registry, doc = document) {
       c.required = !!el.required;
       const text = `${label} ${context}`;
       c.upsell = looksLikeUpsell(text) || hasPrice(label);
-      if (c.checked && c.upsell) c.prechecked = true;
+      // Ticked-for-you boxes: paid add-ons, but also marketing opt-ins and sneaky sign-ups.
+      if (c.checked && !c.required && (c.upsell || OPT_IN_RE.test(label))) c.prechecked = true;
     } else if (kind === "button" || kind === "link") {
       c.disabled = !!el.disabled || el.getAttribute("aria-disabled") === "true";
+      const lines = cardLines(el);
+      if (lines.length >= 2 && lines[0] === label) c.description = clip(lines.slice(1).join(" · "), 100);
       if (kind === "link") {
         const href = el.getAttribute("href") || "";
         if (href.startsWith("#") || href.startsWith("javascript:")) c.href = href.slice(0, 40);

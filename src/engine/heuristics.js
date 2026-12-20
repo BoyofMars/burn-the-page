@@ -15,14 +15,15 @@ import {
 } from "./text.js";
 
 const FIELD_KINDS = new Set(["text", "textarea", "select", "checkbox", "radio", "file", "editable"]);
-const SIDE_REGIONS = new Set(["nav", "footer", "header", "aside", "cookie-banner", "other"]);
+const SIDE_REGIONS = new Set(["nav", "footer", "header", "aside", "cookie-banner", "popup", "other"]);
 // Price summaries usually live in a sidebar, so prices may come from "aside" too.
-const PRICE_SKIP_REGIONS = new Set(["nav", "footer", "header", "cookie-banner", "other"]);
+const PRICE_SKIP_REGIONS = new Set(["nav", "footer", "header", "cookie-banner", "popup", "other"]);
 const TOTAL_RE = /\b(total|amount due|to pay|grand total|you pay|balance)\b/i;
 const HIDDEN_FEE_RE = /\b(convenience|service|booking|processing|admin(istration)?|handling|card|payment)\s+(fee|charge|surcharge)s?\b/i;
 const MONEY_LABEL_RE = /\b(subtotal|fare|price|tax(es)?|fees?|charges?|cost|base)\b/i;
 const BACK_RE = /^(back|previous|cancel|go back|edit)\b/i;
 const NEWSLETTER_RE = /newsletter|subscribe|marketing|updates|offers|promo/i;
+const GENERIC_HEADING_RE = /^(news|latest|alerts?|popular|featured|contact|about|follow us|related|more|help|resources|quick links|updates)\b/i;
 
 /** Small helper that collects statements and hands out readable ids. */
 function programBuilder() {
@@ -42,13 +43,23 @@ function programBuilder() {
   };
 }
 
+/** "Email address * — we'll send your receipt here" → label + the helper text after the asterisk. */
+function splitLabel(raw) {
+  const text = clean(raw).replace(/\s*\(required\)/i, " *");
+  const m = text.match(/^(.+?)\s*\*+\s*(?:[—–:-]+\s*)?(.*)$/);
+  if (m && m[1].length >= 2 && m[2].length < 80) return { label: m[1], extra: m[2] };
+  return { label: text.replace(/\s*\*+\s*$/, ""), extra: "" };
+}
+
 function fieldLabel(c) {
-  let label = clean(c.label).replace(/\s*\*+\s*$/, "").replace(/\s*\(required\)\s*$/i, "");
+  let { label } = c.kind === "checkbox" ? { label: clean(c.label).replace(/\s*\*+\s*$/, "") } : splitLabel(c.label);
   if (c.kind === "checkbox") label = clip(label, 90);
   return clip(label || c.context || "Field", 70);
 }
 
 function hintFor(c) {
+  const { extra } = c.kind === "checkbox" ? { extra: "" } : splitLabel(c.label);
+  if (extra) return extra[0].toUpperCase() + extra.slice(1);
   if (c.placeholder && !/^(enter|type|your)\b/i.test(c.placeholder) && c.placeholder.length < 40) return `e.g. ${c.placeholder}`;
   if (c.type === "email") return "Where confirmations are sent";
   if (c.type === "tel") return "Include your country code";
@@ -77,6 +88,8 @@ function isNewsletter(c) {
 
 function factLabel(text, price) {
   const label = clean(String(text).replace(price, "")).replace(/[:\-–—]+$/, "").trim();
+  // A sentence ("We've charged $45.00 and emailed…") is not a label.
+  if (label.split(/\s+/).length > 5) return /\b(charged|paid)\b/i.test(label) ? "Paid" : /\b(due|owe|pay)\b/i.test(label) ? "To pay" : "Amount";
   return clip(label || "Price", 28);
 }
 
@@ -118,6 +131,18 @@ export function planScreen(model, { intent = "" } = {}) {
       return p.add("fact", `Fact(${str(factLabel(t.text, price))}, ${str(t.id)}${emphasis ? ", true" : ""})`);
     });
     children.push(p.add("facts", `Facts([${ids.join(", ")}])`));
+  }
+
+  // ---- Done? Confirmation pages: surface the reference number -------------
+  const content = model.content || "";
+  const refMatch =
+    /\b(?:reference|confirmation|booking|order|application|case)\s*(?:number|no\.?|code|ref|id)?\s*(?:is|:|#)?\s*([A-Z0-9]{2,}(?:-[A-Z0-9]+)+|[A-Z]{2,}\d{4,}[A-Z0-9]*)\b/.exec(content);
+  const doneHeading = model.headings.find(
+    (h) => h.region === "main" && /\b(received|confirmed|thank you|success(ful)?|complete(d)?|booked|submitted|all set)\b/i.test(h.text),
+  );
+  const isDone = !!(refMatch && doneHeading);
+  if (isDone) {
+    children.push(p.add("done", `Note(${str(`${clip(doneHeading.text, 60)}. Keep your reference: ${refMatch[1]}.`)}, "success")`));
   }
 
   // ---- Errors the page is showing -----------------------------------------
@@ -167,7 +192,7 @@ export function planScreen(model, { intent = "" } = {}) {
       !used.has(c.id) &&
       !isNewsletter(c) &&
       !(c.kind === "checkbox" && c.upsell && !c.required) &&
-      !(isSearchBox(c) && fields.length > 1),
+      !isSearchBox(c), // site search is portal furniture; portal mode handles it
   );
 
   const scoredActions = model.controls
@@ -181,7 +206,7 @@ export function planScreen(model, { intent = "" } = {}) {
     // Group by the heading each field sits under, keeping page order.
     const groups = [];
     for (const c of formFields.slice(0, 40)) {
-      const key = c.context || "Details";
+      const key = clean(c.context || "Details").replace(/\s*\*+\s*$/, "");
       let g = groups.find((x) => x.key === key);
       if (!g) groups.push((g = { key, fields: [] }));
       g.fields.push(c);
@@ -189,7 +214,8 @@ export function planScreen(model, { intent = "" } = {}) {
     const requiredCount = formFields.filter((c) => c.required).length;
     const optional = [];
     for (const g of groups) {
-      const visible = requiredCount >= 2 ? g.fields.filter((c) => c.required || c.kind === "radio" || c.kind === "select") : g.fields;
+      // When the page marks what is required, trust it: everything else folds away.
+      const visible = requiredCount >= 2 ? g.fields.filter((c) => c.required) : g.fields;
       optional.push(...g.fields.filter((c) => !visible.includes(c)));
       if (!visible.length) continue;
       const ids = visible.map((c) => {
@@ -207,7 +233,8 @@ export function planScreen(model, { intent = "" } = {}) {
       });
       children.push(p.add("section", `Section("More details (optional)", [${ids.join(", ")}], true)`));
     }
-    stats.fields = formFields.length;
+    stats.fields = requiredCount >= 2 ? requiredCount : formFields.length;
+    stats.optional = requiredCount >= 2 ? optional.length : 0;
 
     // Secure payment frames.
     for (const f of model.controls.filter((c) => c.kind === "frame" && c.region === "main").slice(0, 3)) {
@@ -231,13 +258,27 @@ export function planScreen(model, { intent = "" } = {}) {
   } else {
     // ---- Portal mode: a page of links. Show the few that matter. ----------
     if (traps.length) children.push(...traps);
+    const pageHeading = model.headings.find((h) => h.level === 1)?.text;
+    // Site search (prefer the big one in the page body) and its own button.
+    const searches = model.controls.filter((c) => isSearchBox(c) && c.kind === "text");
+    const search = searches.find((c) => c.region === "main") ?? searches[0];
+    const at = search ? model.controls.indexOf(search) : -1;
+    const go = search
+      ? model.controls.slice(at + 1, at + 6).find((c) => c.kind === "button" && c.region === search.region && /search|go|find/i.test(c.label))
+      : null;
     const candidates = model.controls.filter(
-      (c) => (c.kind === "link" || c.kind === "button") && c.label && c.label.length > 2 && !looksLikeNavNoise(c.label) && c.region !== "cookie-banner",
+      (c) =>
+        c !== go &&
+        (c.kind === "link" || c.kind === "button") &&
+        c.label &&
+        c.label.length > 2 &&
+        !looksLikeNavNoise(c.label) &&
+        !["cookie-banner", "popup", "other"].includes(c.region),
     );
     const seen = new Set();
     const ranked = candidates
       .map((c) => {
-        const text = `${c.label} ${c.context} ${c.href ?? ""}`;
+        const text = `${c.label} ${c.description ?? ""} ${c.context} ${c.href ?? ""}`;
         let s = intent ? relevance(intent, text) * 4 : 0;
         s += (c.prominence ?? 0) * 0.5 + (c.region === "main" ? 1 : c.region === "nav" ? 0.4 : -1);
         if (c.label.length > 12) s += 0.5; // descriptive links ("Renew a driving permit") beat "Go"
@@ -250,34 +291,47 @@ export function planScreen(model, { intent = "" } = {}) {
         return true;
       })
       .sort((a, b) => b.s - a.s);
-    const top = (intent ? ranked.filter((r) => r.s > 1.5) : ranked).slice(0, 6);
-    const search = model.controls.find((c) => isSearchBox(c) && c.kind === "text");
-    if (search) {
+    // With a goal, keep only links close to the best match: one strong answer beats six weak ones.
+    const best = ranked[0]?.s ?? 0;
+    const top = isDone
+      ? ranked.filter((r) => r.c.region === "main").slice(0, 3) // finished: just the way out
+      : (intent ? ranked.filter((r) => r.s > 1.5 && r.s >= best * 0.6) : ranked).slice(0, 6);
+    let searchSection = null;
+    if (search && !isDone) {
       used.add(search.id);
-      const go = model.controls.find((c) => c.kind === "button" && /search|go|find/i.test(c.label) && c.context === search.context);
       const items = [p.add("field", `Field(${str(search.id)}, "Search this site")`)];
       if (go) {
         used.add(go.id);
-        items.push(p.add("btn", `Button("Search", @Press(${str(go.id)}), "secondary")`));
+        items.push(p.add("btn", `Button(${str(clip(go.label, 24) || "Search")}, @Press(${str(go.id)}), "secondary")`));
       }
-      children.push(p.add("section", `Section("Find it", [${items.join(", ")}])`));
+      searchSection = p.add("section", `Section(${str(intent ? "Not it? Search instead" : "Find it")}, [${items.join(", ")}])`);
+      // With a goal, the matching links come first; without one, search leads.
+      if (!intent) children.push(searchSection);
     }
     if (top.length) {
       const ids = top.map(({ c }) => {
         used.add(c.id);
-        return p.add("link", `Link(${str(c.id)}, ${str(clip(c.label, 60))}${c.context && c.context !== c.label ? `, ${str(clip(c.context, 60))}` : ""})`);
+        const ctxOk = c.context && c.context !== c.label && c.context !== pageHeading && c.context !== model.title;
+        const desc = c.description || (ctxOk ? c.context : "");
+        return p.add("link", `Link(${str(c.id)}, ${str(clip(c.label, 60))}${desc ? `, ${str(clip(desc, 80))}` : ""})`);
       });
       children.push(p.add("links", `Links([${ids.join(", ")}])`));
     } else if (intent) {
       children.push(p.add("note", `Note(${str(`Nothing on this page clearly matches “${clip(intent, 40)}”. Try different words or search the site.`)}, "muted")`));
     }
-    // Offer the page's own main sections as follow-up goals.
-    const prompts = model.headings
-      .filter((h) => h.level <= 3 && h.region === "main" && h.text.length < 40)
-      .map((h) => h.text)
+    if (intent && searchSection) children.push(searchSection);
+    // Follow-up goals: the next most likely tasks, phrased as things to do.
+    const shownIds = new Set(top.map(({ c }) => c.id));
+    const linkPrompts = ranked
+      .filter(({ c }) => !shownIds.has(c.id) && c.region === "main" && c.label.length > 8)
+      .map(({ c }) => clip(c.label.split(/\s[–—-]\s/)[0], 40));
+    const headingPrompts = model.headings
+      .filter((h) => h.level <= 3 && h.region === "main" && h.text.length < 40 && !GENERIC_HEADING_RE.test(h.text))
+      .map((h) => h.text);
+    const prompts = [...(intent || linkPrompts.length < 2 ? headingPrompts : []), ...linkPrompts]
       .filter((t, i, a) => a.indexOf(t) === i && t.toLowerCase() !== (intent || "").toLowerCase())
       .slice(0, 4);
-    if (prompts.length >= 2) children.push(p.add("suggest", `Suggest([${prompts.map(str).join(", ")}])`));
+    if (prompts.length >= 2 && !isDone) children.push(p.add("suggest", `Suggest([${prompts.map(str).join(", ")}])`));
   }
 
   // ---- Title and summary ---------------------------------------------------
@@ -285,7 +339,11 @@ export function planScreen(model, { intent = "" } = {}) {
   const title = clip(intent ? intent[0].toUpperCase() + intent.slice(1) : h1?.text || model.title || prettyHost(model.url), 60);
   stats.burned = Math.max(0, model.controls.length + model.texts.length - used.size);
   const parts = [];
-  if (isForm) parts.push(`${stats.fields} ${stats.fields === 1 ? "thing" : "things"} to fill in`);
+  if (isForm) {
+    parts.push(`${stats.fields} ${stats.fields === 1 ? "thing" : "things"} to fill in`);
+    if (stats.optional) parts.push(`${stats.optional} optional, folded away`);
+  }
+  else if (isDone) parts.push("You're done — here's what to keep");
   else parts.push("The links that matter, nothing else");
   if (stats.traps) parts.push(`${stats.traps} ${stats.traps === 1 ? "trap" : "traps"} flagged`);
   const summary = `${parts.join(" · ")}. Everything here is wired to the real page.`;
