@@ -1,0 +1,10 @@
+node_modules/
+dist/
+site/assets/burn.js
+site/assets/burn.js.map
+*.zip
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
