@@ -24,5 +24,10 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoyofMars/burn-the-page.git"
+  },
+  "homepage": "https://github.com/BoyofMars/burn-the-page#readme"
 }

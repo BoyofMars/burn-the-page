@@ -10,6 +10,8 @@ A Chrome extension that reads a messy page (an airline checkout, a government po
 
 Built for [Burn the Chat](https://burnthechat.com), the OpenUI buildathon.
 
+[![CI](https://github.com/BoyofMars/burn-the-page/actions/workflows/ci.yml/badge.svg)](https://github.com/BoyofMars/burn-the-page/actions/workflows/ci.yml)
+
 </div>
 
 | The page you got | The page you needed |
