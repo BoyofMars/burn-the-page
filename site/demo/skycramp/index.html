@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SkyCramp Air — Checkout — Passenger details</title>
+<link rel="icon" href="../../assets/favicon.png" />
+<style>
+  /* A deliberately cluttered, fictional airline checkout. */
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 Arial, Helvetica, sans-serif; color: #1d2733; background: #e9eef4; }
+  a { color: #0a58ca; }
+  .demo-ribbon { background: #222; color: #ffd84d; text-align: center; font-size: 12px; padding: 4px; letter-spacing: .05em; }
+  .promo { background: repeating-linear-gradient(45deg, #ffcf00, #ffcf00 12px, #ffd93b 12px, #ffd93b 24px); color: #6b0000; font-weight: 800; text-align: center; padding: 9px; font-size: 15px; }
+  .promo button { margin-left: 10px; background: #c40000; color: #fff; border: 0; padding: 4px 10px; font-weight: 700; cursor: pointer; }
+  header.top { background: #003a8c; color: #fff; display: flex; align-items: center; gap: 22px; padding: 0 24px; height: 64px; }
+  .logo { font: 900 24px/1 "Arial Black", Arial, sans-serif; letter-spacing: -1px; color: #ffcf00; }
+  .logo small { color: #fff; font-size: 11px; letter-spacing: 0; display: block; font-family: Arial; }
+  header.top nav a { color: #fff; text-decoration: none; font-weight: 700; margin-right: 16px; }
+  header.top .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  header.top select, header.top button { background: #0b4fb3; color: #fff; border: 1px solid #3b78d6; padding: 6px 8px; border-radius: 3px; }
+  .sub { background: #fff; border-bottom: 1px solid #c9d3df; padding: 8px 24px; font-size: 12px; color: #67768a; display: flex; gap: 8px; }
+  .steps { display: flex; gap: 0; margin: 16px 24px 0; }
+  .steps div { flex: 1; background: #cfd9e5; color: #4d5c70; padding: 10px; text-align: center; font-weight: 700; font-size: 12px; clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%, 5% 50%); }
+  .steps div.on { background: #003a8c; color: #fff; }
+  .wrap { display: grid; grid-template-columns: 1fr 330px; gap: 18px; padding: 16px 24px 40px; }
+  .card { background: #fff; border: 1px solid #c9d3df; border-radius: 4px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 18px; color: #003a8c; }
+  .urgent { background: #fff0f0; border: 2px dashed #e00000; color: #b00000; font-weight: 800; padding: 10px; display: flex; gap: 18px; align-items: center; margin-bottom: 14px; }
+  .urgent .timer { font-size: 22px; font-family: monospace; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; }
+  .grid .wide { grid-column: span 2; }
+  label.f { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; color: #45556b; gap: 3px; }
+  label.f input, label.f select { font: inherit; padding: 7px; border: 1px solid #9fb0c4; border-radius: 2px; background: #fbfdff; }
+  .err { color: #d00000; font-size: 11px; font-weight: 700; min-height: 13px; }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #d00000 !important; background: #fff4f4 !important; }
+  .flight { display: flex; justify-content: space-between; align-items: center; background: #f2f7ff; border: 1px solid #b9cdea; padding: 12px; }
+  .flight b { font-size: 20px; }
+  .extras { display: grid; gap: 10px; }
+  .extra { display: flex; align-items: center; gap: 10px; padding: 10px; border: 2px solid #e1e8f0; border-radius: 4px; }
+  .extra.hot { border-color: #ffb400; background: #fffaf0; }
+  .extra .price { margin-left: auto; font-weight: 800; color: #003a8c; }
+  .shame { font-size: 11px; color: #8696a8; text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 0; }
+  .seats { display: grid; grid-template-columns: repeat(6, 28px); gap: 4px; margin-top: 8px; }
+  .seats span { height: 26px; border-radius: 4px; background: #cfe1ff; font-size: 9px; display: grid; place-items: center; color: #3a5a8c; }
+  .seats span.x { background: #e6e6e6; color: #aaa; }
+  .seats span.p { background: #ffd36b; }
+  .side .ad { background: linear-gradient(135deg, #ff4fa1, #ff9a3c); color: #fff; padding: 16px; border-radius: 4px; margin-bottom: 14px; font-weight: 800; }
+  .side .ad button { background: #fff; color: #d6246e; border: 0; padding: 6px 10px; font-weight: 800; margin-top: 8px; cursor: pointer; }
+  .sum div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dotted #c9d3df; }
+  .sum .total { font-size: 20px; font-weight: 900; color: #003a8c; border-bottom: 0; padding-top: 10px; }
+  .btns { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .btn-main { background: #ffcf00; color: #002a66; font-weight: 900; font-size: 16px; border: 0; padding: 14px 28px; border-radius: 3px; cursor: pointer; box-shadow: 0 3px 0 #c9a200; }
+  .btn-back { background: none; border: 1px solid #9fb0c4; padding: 10px 16px; cursor: pointer; }
+  .errsum { display: none; background: #fff0f0; border-left: 5px solid #d00000; padding: 10px 14px; margin-bottom: 14px; color: #a00000; font-weight: 700; }
+  .cookie { position: fixed; left: 0; right: 0; bottom: 0; background: #1d2733; color: #fff; padding: 14px 24px; display: flex; gap: 14px; align-items: center; z-index: 50; }
+  .cookie button { padding: 8px 14px; border: 0; cursor: pointer; font-weight: 700; }
+  .cookie .yes { background: #ffcf00; } .cookie .no { background: transparent; color: #8fa3bb; text-decoration: underline; }
+  .chat { position: fixed; right: 18px; bottom: 90px; background: #ff3d7f; color: #fff; border-radius: 30px; padding: 12px 16px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.25); z-index: 49; border: 0; cursor: pointer; }
+  footer { background: #0b1f3a; color: #9fb4cf; padding: 30px 24px 90px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; font-size: 12px; }
+  footer a { color: #c4d4ea; display: block; margin: 3px 0; }
+  .step { display: none; } .step.on { display: block; }
+  .pay-frame { width: 100%; height: 150px; border: 1px solid #9fb0c4; border-radius: 4px; background: #fff; }
+  .confirm { text-align: center; padding: 40px; }
+  .confirm .ref { font: 900 30px monospace; color: #003a8c; }
+</style>
+</head>
+<body>
+<div class="demo-ribbon">FICTIONAL DEMO SITE for Burn the Page — not a real airline, nothing is charged</div>
+<div class="promo">❄️ WINTER MEGA SALE — 40% OFF HOTELS WITH CODE CRAMP40 ❄️ <button type="button">Shop hotels</button> <button type="button">Dismiss</button></div>
+<header class="top">
+  <div class="logo">SkyCramp<small>We put the "fun" in "funnel"</small></div>
+  <nav aria-label="Main">
+    <a href="#">Flights</a><a href="#">Hotels</a><a href="#">Cars</a><a href="#">Holidays</a><a href="#">Deals</a><a href="#">CrampMiles</a><a href="#">Help</a>
+  </nav>
+  <div class="right">
+    <select aria-label="Language"><option>English</option><option>Français</option><option>Deutsch</option><option>Yorùbá</option></select>
+    <select aria-label="Currency"><option>USD $</option><option>EUR €</option><option>GBP £</option><option>NGN ₦</option></select>
+    <button type="button">Sign in</button>
+    <button type="button">Join CrampMiles</button>
+  </div>
+</header>
+<div class="sub"><a href="#">Home</a> › <a href="#">Flights</a> › <a href="#">Lagos to London</a> › <span>Checkout</span></div>
+
+<div class="steps" id="steps">
+  <div>1. Flights</div><div class="on">2. Passenger details</div><div>3. Payment</div><div>4. Confirmation</div>
+</div>
+
+<div class="wrap">
+  <main>
+    <!-- STEP 2: passengers -->
+    <form class="step on" id="step-passenger" novalidate>
+      <p class="sr" style="font-size:12px;color:#67768a">Step 2 of 4: Passenger details</p>
+      <div class="urgent" role="status">
+        <span>⏰ Prices held for <span class="timer" id="timer">04:59</span></span>
+        <span>🔥 23 people are looking at this flight right now!</span>
+        <span>Only 2 seats left at this price!</span>
+      </div>
+      <div class="errsum" id="errsum" role="alert"></div>
+      <div class="card">
+        <h1 style="font-size:22px;margin:0 0 10px;color:#002a66">Complete your booking</h1>
+        <div class="flight">
+          <div><b>LOS → LHR</b><div>Mon 22 Dec 2026 · SC 1234 · Economy Saver</div></div>
+          <div>23:15 → 05:40 <sup>+1</sup><div style="font-size:12px;color:#67768a">6h 25m · non-stop</div></div>
+          <a href="#">Change flight</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Passenger details</h2>
+        <p style="font-size:12px;color:#67768a;margin-top:-6px">Enter names exactly as they appear on the passport. Fields marked * are required.</p>
+        <div class="grid">
+          <label class="f">Title *<select name="title" required><option value="">Select</option><option>Mr</option><option>Mrs</option><option>Ms</option><option>Mx</option><option>Dr</option></select><span class="err"></span></label>
+          <label class="f">First name *<input name="firstName" required autocomplete="given-name" /><span class="err"></span></label>
+          <label class="f">Middle name(s)<input name="middleName" autocomplete="additional-name" /><span class="err"></span></label>
+          <label class="f">Last name *<input name="lastName" required autocomplete="family-name" /><span class="err"></span></label>
+          <label class="f">Date of birth *<input name="dob" type="date" required autocomplete="bday" /><span class="err"></span></label>
+          <label class="f">Nationality *<select name="nationality" required>
+            <option value="">Select nationality</option><option>Nigerian</option><option>British</option><option>Ghanaian</option><option>Kenyan</option><option>South African</option><option>American</option><option>Canadian</option><option>French</option><option>German</option><option>Indian</option><option>Other</option></select><span class="err"></span></label>
+          <label class="f">Passport number<input name="passport" autocomplete="off" /><span class="err"></span></label>
+          <label class="f">Frequent flyer no. (optional)<input name="ffn" /><span class="err"></span></label>
+          <label class="f">Promo code<input name="promo" placeholder="CRAMP40" /><span class="err"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Contact details</h2>
+        <div class="grid">
+          <label class="f wide">Email address *<input name="email" type="email" required autocomplete="email" /><span class="err"></span></label>
+          <label class="f">Confirm email *<input name="email2" type="email" required autocomplete="email" /><span class="err"></span></label>
+          <label class="f">Country code *<select name="cc" required><option value="+234">🇳🇬 +234</option><option value="+44">🇬🇧 +44</option><option value="+1">🇺🇸 +1</option><option value="+233">🇬🇭 +233</option></select><span class="err"></span></label>
+          <label class="f wide">Mobile number *<input name="phone" type="tel" required autocomplete="tel-national" placeholder="801 234 5678" /><span class="err"></span></label>
+        </div>
+        <p><label><input type="checkbox" name="news" checked /> Yes! Send me exclusive SkyCramp offers, partner deals and marketing by email, SMS and carrier pigeon.</label></p>
+        <p><label><input type="checkbox" name="account" checked /> Create a CrampMiles account with these details</label></p>
+      </div>
+
+      <div class="card">
+        <h2>Extras</h2>
+        <div class="extras">
+          <div class="extra hot"><label><input type="checkbox" name="insurance" id="insurance" checked data-price="39" /> <b>Add Travel Insurance</b> — protect your trip from the unexpected (+$39.00)</label><span class="price">$39.00</span></div>
+          <div style="text-align:right;margin-top:-6px"><button type="button" class="shame" id="shame">No thanks, I don't care about my safety</button></div>
+          <div class="extra"><label><input type="checkbox" name="priority" data-price="12" /> Priority boarding &amp; fast track (+$12.00)</label><span class="price">$12.00</span></div>
+          <div class="extra hot"><label><input type="checkbox" name="carbon" checked data-price="4.5" /> Offset my carbon footprint (+$4.50)</label><span class="price">$4.50</span></div>
+          <div class="extra"><label><input type="checkbox" name="lounge" data-price="45" /> Airport lounge access (+$45.00)</label><span class="price">$45.00</span></div>
+          <div class="extra"><div><b>Choose your seat</b> from $9 — or get a random seat for free<div class="seats"><span>1A</span><span class="p">1B</span><span class="x">1C</span><span>1D</span><span class="p">1E</span><span>1F</span><span class="x">2A</span><span>2B</span><span>2C</span><span class="x">2D</span><span>2E</span><span class="p">2F</span></div></div><button type="button" style="margin-left:auto">Pick seat ($9+)</button></div>
+        </div>
+      </div>
+
+      <div class="card btns">
+        <button type="button" class="btn-back" id="back1">Back</button>
+        <span style="font-size:11px;color:#67768a">By continuing you agree to our <a href="#">Conditions of Carriage</a> and <a href="#">Privacy Policy</a>.</span>
+        <button type="submit" class="btn-main">Continue to payment</button>
+      </div>
+    </form>
+
+    <!-- STEP 3: payment -->
+    <form class="step" id="step-payment" novalidate>
+      <p style="font-size:12px;color:#67768a">Step 3 of 4: Payment</p>
+      <div class="urgent" role="status"><span>⏰ Your seats are reserved for <span class="timer">04:59</span></span><span>Don't miss out — book now!</span></div>
+      <div class="errsum" id="errsum2" role="alert"></div>
+      <div class="card">
+        <h1 style="font-size:22px;margin:0 0 10px;color:#002a66">Secure payment</h1>
+        <p style="color:#67768a;font-size:12px">Card details are handled by our payment partner SecurePay.</p>
+        <iframe class="pay-frame" title="SecurePay card details" src="pay-frame.html"></iframe>
+      </div>
+      <div class="card">
+        <h2>Billing address</h2>
+        <div class="grid">
+          <label class="f wide">Name on card *<input name="cardName" required autocomplete="cc-name" /><span class="err"></span></label>
+          <label class="f">Postcode *<input name="postcode" required autocomplete="postal-code" /><span class="err"></span></label>
+          <label class="f wide">Address line 1 *<input name="addr1" required autocomplete="address-line1" /><span class="err"></span></label>
+          <label class="f">City *<input name="city" required autocomplete="address-level2" /><span class="err"></span></label>
+          <label class="f">Address line 2<input name="addr2" autocomplete="address-line2" /><span class="err"></span></label>
+          <label class="f">Country *<select name="country" required><option>Nigeria</option><option>United Kingdom</option><option>Ghana</option><option>United States</option></select><span class="err"></span></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Complete your trip</h2>
+        <div class="extras">
+          <div class="extra hot"><label><input type="checkbox" name="protect" checked data-price="19" /> <b>Booking Protection Plus</b> — free cancellation* (+$19.00)</label><span class="price">$19.00</span></div>
+          <div class="extra"><label><input type="checkbox" name="hotel" /> Add a hotel in London from $89/night</label></div>
+          <div class="extra"><label><input type="checkbox" name="car" /> Rent a car at Heathrow from $34/day</label></div>
+        </div>
+      </div>
+      <div class="card btns">
+        <button type="button" class="btn-back" id="back2">Back</button>
+        <button type="submit" class="btn-main" id="pay">Pay now</button>
+      </div>
+    </form>
+
+    <!-- STEP 4: confirmation -->
+    <section class="step" id="step-confirm">
+      <div class="card confirm">
+        <h1>Booking confirmed! 🎉</h1>
+        <p>Your booking reference is</p>
+        <div class="ref" id="ref">SC-7XK29Q</div>
+        <p>We've sent your e-ticket to <b id="sent-to">you</b>. Total paid <b id="paid"></b>.</p>
+        <p><button type="button">Download e-ticket</button> <button type="button">Add to calendar</button> <button type="button">Book a hotel</button></p>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <div class="card sum" id="summary">
+      <h2>Price summary</h2>
+      <div><span>Base fare (1 adult)</span><span>$380.00</span></div>
+      <div><span>Taxes &amp; fees</span><span>$32.20</span></div>
+      <div id="sum-extras"></div>
+      <div class="total"><span>Total</span><span id="total">$455.70</span></div>
+      <p style="font-size:11px;color:#67768a">Includes a $6.00 "convenience fee" for paying online.</p>
+    </div>
+    <div class="ad">🏨 Paris hotels from $59/night!<br><button type="button">See deals</button></div>
+    <div class="ad" style="background:linear-gradient(135deg,#00a676,#0072ce)">💳 Get the SkyCramp Visa — 20,000 bonus CrampMiles<br><button type="button">Apply now</button></div>
+    <div class="card"><h2>Why book with us?</h2><ul><li>Best price guarantee*</li><li>24/7 support (premium members)</li><li>Over 3 customers served</li></ul><a href="#">Read reviews</a></div>
+  </aside>
+</div>
+
+<footer>
+  <div><b>About</b><a href="#">Our story</a><a href="#">Careers</a><a href="#">Press</a><a href="#">Investors</a></div>
+  <div><b>Help</b><a href="#">FAQ</a><a href="#">Baggage</a><a href="#">Refunds</a><a href="#">Contact</a></div>
+  <div><b>Deals</b><a href="#">Hotels</a><a href="#">Car hire</a><a href="#">Holidays</a><a href="#">Gift cards</a></div>
+  <div><b>Legal</b><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Cookies</a><a href="#">Accessibility</a></div>
+  <div><b>Follow</b><a href="#">X</a><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Newsletter</a></div>
+</footer>
+<button type="button" class="chat">💬 Chat with Crampy!</button>
+<div class="cookie" id="cookie" aria-label="Cookie consent">
+  <span>🍪 We use cookies (and their friends) to improve your experience, personalise ads and sell... we mean share data with 847 partners.</span>
+  <button type="button" class="yes" onclick="document.getElementById('cookie').remove()">Accept all</button>
+  <button type="button" class="no">Manage preferences</button>
+</div>
+
+<script>
+  // ----- demo behaviour: live totals, timers, validation, steps -----
+  const fmt = (n) => "$" + n.toFixed(2);
+  // Base fare + taxes + a $6 "convenience fee" that never gets its own line (a hidden fee, on purpose).
+  const base = 380 + 32.2 + 6;
+  let visitedPayment = false;
+  function updateTotal() {
+    let extras = 0;
+    const lines = [];
+    document.querySelectorAll("input[data-price]:checked").forEach((c) => {
+      if (c.name === "protect" && !visitedPayment) return;
+      extras += Number(c.dataset.price);
+      lines.push({ n: c.name, t: c.closest("label").textContent.split("(")[0].replace(/—.*/, "").trim(), p: Number(c.dataset.price) });
+    });
+    const box = document.getElementById("sum-extras");
+    box.innerHTML = lines.map((l) => `<div><span>${l.t}</span><span>${fmt(l.p)}</span></div>`).join("");
+    box.style.display = lines.length ? "block" : "none";
+    box.style.padding = "0";
+    document.getElementById("total").textContent = fmt(base + extras);
+  }
+  document.addEventListener("change", (e) => { if (e.target.matches("input[data-price]")) updateTotal(); });
+  updateTotal();
+
+  // A timer that "resets" when it runs out. Classic.
+  let left = 299;
+  setInterval(() => {
+    left = left <= 0 ? 299 : left - 1;
+    const t = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    document.querySelectorAll(".timer").forEach((el) => (el.textContent = t));
+  }, 1000);
+
+  document.getElementById("shame").addEventListener("click", () => {
+    const i = document.getElementById("insurance");
+    if (i.checked) { i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); }
+  });
+
+  function validate(form, summaryId) {
+    let bad = [];
+    form.querySelectorAll("[required]").forEach((el) => {
+      const err = el.parentElement.querySelector(".err");
+      let msg = "";
+      if (!String(el.value).trim()) msg = "This field is required";
+      else if (el.type === "email" && !/^\S+@\S+\.\S+$/.test(el.value)) msg = "Enter a valid email address";
+      if (el.name === "email2" && el.value && el.value !== form.querySelector('[name="email"]').value) msg = "Emails don't match";
+      el.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (err) { err.textContent = msg; err.id = err.id || "err-" + el.name; el.setAttribute("aria-describedby", err.id); }
+      if (msg) bad.push(el.closest("label").childNodes[0].textContent.replace("*", "").trim());
+    });
+    const sum = document.getElementById(summaryId);
+    sum.style.display = bad.length ? "block" : "none";
+    sum.textContent = bad.length ? `Please fix ${bad.length} field${bad.length > 1 ? "s" : ""}: ${bad.join(", ")}` : "";
+    return !bad.length;
+  }
+  document.addEventListener("input", (e) => {
+    if (e.target.getAttribute("aria-invalid") === "true" && String(e.target.value).trim()) {
+      e.target.setAttribute("aria-invalid", "false");
+      const err = e.target.parentElement.querySelector(".err"); if (err) err.textContent = "";
+    }
+  });
+
+  function go(step) {
+    document.querySelectorAll(".step").forEach((s) => s.classList.remove("on"));
+    document.getElementById(step).classList.add("on");
+    if (step === "step-payment") visitedPayment = true;
+    const idx = { "step-passenger": 1, "step-payment": 2, "step-confirm": 3 }[step];
+    document.querySelectorAll("#steps div").forEach((d, i) => d.classList.toggle("on", i === idx));
+    document.title = "SkyCramp Air — Checkout — " + ["", "Passenger details", "Payment", "Confirmation"][idx];
+    history.replaceState(null, "", "#" + step.replace("step-", ""));
+    updateTotal();
+    scrollTo(0, 0);
+  }
+  document.getElementById("step-passenger").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (validate(e.target, "errsum")) go("step-payment");
+  });
+  document.getElementById("step-payment").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validate(e.target, "errsum2")) return;
+    document.getElementById("sent-to").textContent = document.querySelector('[name="email"]').value || "you";
+    document.getElementById("paid").textContent = document.getElementById("total").textContent;
+    go("step-confirm");
+  });
+  document.getElementById("back2").addEventListener("click", () => go("step-passenger"));
+</script>
+<script src="../../assets/burn.js" defer></script>
+</body>
+</html>

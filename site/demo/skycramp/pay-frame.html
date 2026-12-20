@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SecurePay (demo)</title>
+<style>
+  html, body { overflow: hidden; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; font: 14px Arial, sans-serif; color: #1d2733; }
+  .row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #45556b; }
+  input { font: inherit; padding: 9px; border: 1px solid #9fb0c4; border-radius: 3px; }
+  p { margin: 10px 0 0; font-size: 11px; color: #67768a; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <label>Card number<input inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" /></label>
+    <label>Expiry<input autocomplete="cc-exp" placeholder="MM / YY" /></label>
+    <label>CVC<input inputmode="numeric" autocomplete="cc-csc" placeholder="123" /></label>
+  </div>
+  <p>🔒 SecurePay (fictional demo) — use any test digits; nothing is charged.</p>
+</body>
+</html>
