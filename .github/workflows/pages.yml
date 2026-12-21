@@ -43,3 +43,21 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # Smoke test from GitHub's network: the landing page, both demos and the
+      # burner bundle must answer 200 (the CDN can take a few seconds to catch up).
+      - name: Check the live site
+        env:
+          BASE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for path in "" "demo/skycramp/" "demo/permits/" "demo/permits/renew.html" "assets/burn.js"; do
+            code=000
+            for attempt in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "${BASE}${path}") || true
+              [ "$code" = 200 ] && break
+              sleep 10
+            done
+            echo "$code ${BASE}${path}"
+            [ "$code" = 200 ] || exit 1
+          done
+          curl -s "${BASE}" | grep -q "Burn the" || { echo "Landing page content missing"; exit 1; }
